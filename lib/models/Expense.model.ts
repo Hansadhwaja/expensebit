@@ -1,55 +1,59 @@
-import { Document, model, models, Schema, Types } from "mongoose";
+import { Document, model, models, Schema, Types } from "mongoose"
 
 export interface IExpense extends Document {
-    title: string;
-    amount: number;
-    category: Types.ObjectId;
-    paymentMethod: "cash" | "upi" | "card" | "bank" | "other";
-    note?: string;
-    date: Date;
-    receiptImage?: string;
-    userId: string;
-    createdAt: Date;
-    updatedAt: Date;
+  title: string
+  amount: number
+  category: Types.ObjectId
+  paymentMethod: "cash" | "upi" | "card" | "bank" | "other"
+  note?: string
+  date: Date
+  receiptImage?: string
+  userId: Types.ObjectId
+  createdAt: Date
+  updatedAt: Date
 }
 
-const expenseSchema = new Schema<IExpense>({
+const expenseSchema = new Schema<IExpense>(
+  {
     title: {
-        type: String,
-        required: true
+      type: String,
+      required: true,
     },
     amount: {
-        type: Number,
-        required: true
+      type: Number,
+      required: true,
     },
     category: {
-        type: Types.ObjectId,
-        ref: "Category",
-        required: true
+      type: Types.ObjectId,
+      ref: "Category",
+      required: true,
     },
     paymentMethod: {
-        type: String,
-        required: true,
-        enum: ["cash", "upi", "card", "bank", "other"],
+      type: String,
+      required: true,
+      enum: ["cash", "upi", "card", "bank", "other"],
     },
     note: {
-        type: String,
+      type: String,
     },
     date: {
-        type: Date,
-        required: true,
-        index: true
+      type: Date,
+      required: true,
+      index: true,
     },
     receiptImage: {
-        type: String,
+      type: String,
     },
     userId: {
-        type: String,
-        required: true,
-        index: true
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
     },
-}, { timestamps: true, versionKey: false });
+  },
+  { timestamps: true, versionKey: false }
+)
 
-const Expense = models.Expense || model<IExpense>("Expense", expenseSchema);
+const Expense = models.Expense || model<IExpense>("Expense", expenseSchema)
 
-export default Expense;
+export default Expense

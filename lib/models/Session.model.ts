@@ -7,6 +7,8 @@ export interface ISession {
   userAgent?: string
   lastActivity: Date
   expiresAt: Date
+  createdAt:Date
+  updatedAt:Date
 }
 
 const sessionSchema = new Schema(
@@ -20,6 +22,7 @@ const sessionSchema = new Schema(
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
+      index: true,
     },
     ipAddress: {
       type: String,

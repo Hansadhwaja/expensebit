@@ -3,6 +3,7 @@ import dns from "node:dns/promises";
 dns.setServers(["1.1.1.1", "1.0.0.1"]);
 
 import mongoose from "mongoose";
+import "@/lib/models";
 
 type MongooseCache = {
   conn: typeof mongoose | null;

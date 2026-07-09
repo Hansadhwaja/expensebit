@@ -1,29 +1,33 @@
-import { model, models, Schema } from "mongoose";
+import { model, models, Schema } from "mongoose"
 
-
-const categorySchema = new Schema({
+const categorySchema = new Schema(
+  {
     name: {
-        type: String,
-        required: true,
-        trim: true,
+      type: String,
+      required: true,
+      trim: true,
     },
     color: {
-        type: String,
-        required: true
+      type: String,
+      required: true,
     },
     icon: {
-        type: String,
-        required: true
+      type: String,
+      required: true,
     },
+
     userId: {
-        type: String,
-        required: true,
-        index: true
-    }
-}, { timestamps: true, versionKey: false });
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+  },
+  { timestamps: true, versionKey: false }
+)
 
-categorySchema.index({ userId: 1, name: 1 }, { unique: true });
+categorySchema.index({ userId: 1, name: 1 }, { unique: true })
 
-const Category = models.Category || model("Category", categorySchema);
+const Category = models.Category || model("Category", categorySchema)
 
-export default Category;
+export default Category

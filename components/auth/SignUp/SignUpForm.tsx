@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import PasswordInput from "@/components/common/Input/PasswordInput"
 
 type SignupField = {
   name: Path<SignupFormValues>
@@ -92,24 +93,20 @@ const SignupForm = ({ onSubmit, isLoading }: Props) => {
         ],
       },
       {
-        className: "grid grid-cols-1 md:grid-cols-2 gap-4",
+        className: "grid grid-cols-1 md:grid-cols-2 gap-2",
         fields: [
           {
             name: "password",
             label: "Password",
             render: (field) => (
-              <Input {...field} type="password" placeholder="Enter password" />
+              <PasswordInput {...field} placeholder="Enter password" />
             ),
           },
           {
             name: "confirmPassword",
             label: "Confirm Password",
             render: (field) => (
-              <Input
-                {...field}
-                type="password"
-                placeholder="Confirm password"
-              />
+              <PasswordInput {...field} placeholder="Confirm password" />
             ),
           },
         ],
@@ -140,7 +137,7 @@ const SignupForm = ({ onSubmit, isLoading }: Props) => {
   }, [])
 
   return (
-    <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-3">
       {fieldGroups.map((group, index) => (
         <div key={index} className={group.className}>
           {group.fields.map((field) => (

@@ -29,42 +29,42 @@ import {
 export const navLinks = [
   {
     label: "Dashboard",
-    href: "/dashboard",
+    href: "/",
     icon: LayoutDashboard,
   },
   {
     label: "Expenses",
-    href: "/dashboard/expenses",
+    href: "/expenses",
     icon: Receipt,
   },
   {
     label: "Categories",
-    href: "/dashboard/categories",
+    href: "/categories",
     icon: Tags,
   },
   {
     label: "Budgets",
-    href: "/dashboard/budgets",
+    href: "/budgets",
     icon: Wallet,
   },
   {
     label: "Analytics",
-    href: "/dashboard/analytics",
+    href: "/analytics",
     icon: ChartColumn,
   },
   {
     label: "Recurring",
-    href: "/dashboard/recurring",
+    href: "/recurring",
     icon: Repeat,
   },
   {
     label: "Reports",
-    href: "/dashboard/reports",
+    href: "/reports",
     icon: FileText,
   },
   {
     label: "Settings",
-    href: "/dashboard/settings",
+    href: "/settings",
     icon: Settings,
   },
 ]

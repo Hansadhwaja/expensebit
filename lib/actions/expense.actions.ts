@@ -15,15 +15,16 @@ import {
   editExpenseService,
   getExpensesService,
 } from "../services/expense.services"
-import { USER } from "@/constants"
 import { Expense } from "@/lib/types/expense.types"
 import { revalidatePath } from "next/cache"
+import { requireUser } from "../utils/auth/auth"
 
 export async function addExpenseAction(
   data: ExpenseFormValues
 ): Promise<ActionResponse<{ id: string }>> {
   try {
-    const userId = USER.id
+    const user = await requireUser()
+    const userId = user._id
 
     const validatedData = validateExpense(data)
 
@@ -59,7 +60,8 @@ export async function getExpensesAction(
   params: ExpenseQueryType
 ): Promise<ActionResponse<{ expenses: Expense[]; pagination: Pagination }>> {
   try {
-    const user = USER
+    const user = await requireUser()
+    const userId = user._id
 
     const validatedPagination = validateExpenseQueryType(params)
 
@@ -73,7 +75,7 @@ export async function getExpensesAction(
 
     const { expenses, pagination } = await getExpensesService({
       ...validatedPagination.data,
-      userId: user.id,
+      userId,
     })
 
     return {
@@ -98,7 +100,8 @@ export async function editExpenseAction({
   expenseId: string
 }): Promise<ActionResponse<void>> {
   try {
-    const userId = USER.id
+    const user = await requireUser()
+    const userId = user._id
 
     const validatedData = validateExpense(data)
 

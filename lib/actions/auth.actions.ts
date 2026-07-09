@@ -1,9 +1,16 @@
 "use server"
 
-import { LoginFormValues, SignupFormValues } from "../schemas/auth.schemas"
 import {
+  ForgotPasswordFormValues,
+  LoginFormValues,
+  ResetPasswordFormValues,
+  SignupFormValues,
+} from "../schemas/auth.schemas"
+import {
+  forgotPasswordService,
   loginService,
   logoutService,
+  resetPasswordService,
   signupService,
 } from "../services/auth.services"
 import { ActionResponse } from "../types"
@@ -14,7 +21,9 @@ import {
 } from "../utils/auth/cookies"
 import { getRequestMetadata } from "../utils/auth/request"
 import {
+  validateForgotPasswordData,
   validateLoginData,
+  validateRestPasswordData,
   validateSignUpData,
 } from "../validators/auth.validators"
 
@@ -104,6 +113,72 @@ export async function logoutAction(): Promise<ActionResponse<void>> {
       success: false,
       message:
         error instanceof Error ? error.message : "Error while logging out",
+    }
+  }
+}
+
+export async function forgotPasswordAction(
+  data: ForgotPasswordFormValues
+): Promise<ActionResponse<void>> {
+  try {
+    const validatedData = validateForgotPasswordData(data)
+
+    if (!validatedData.success) {
+      return {
+        success: false,
+        message: validatedData?.error?.issues[0].message ?? "Invalid Form Data",
+      }
+    }
+    await forgotPasswordService(validatedData.data)
+    return {
+      success: true,
+      message: "If an account exists, we've sent a password reset link.",
+    }
+  } catch (error) {
+    console.log("[FORGOT_PASSWORD_ACTION]", error)
+    return {
+      success: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Failed to process your password reset request.",
+    }
+  }
+}
+
+export async function resetPasswordAction({
+  data,
+  token,
+}: {
+  data: ResetPasswordFormValues
+  token: string
+}): Promise<ActionResponse<void>> {
+  try {
+    const validatedData = validateRestPasswordData(data)
+
+    if (!validatedData.success) {
+      return {
+        success: false,
+        message: validatedData?.error?.issues[0].message ?? "Invalid Form Data",
+      }
+    }
+    await resetPasswordService({
+      data: validatedData.data,
+      token,
+    })
+
+    return {
+      success:true,
+      message:"Password Reset Successfully"
+    }
+  } catch (error) {
+    console.log("[RESET_PASSWORD_ACTION]", error)
+    return {
+      success: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Error while resetting your password.",
     }
   }
 }
