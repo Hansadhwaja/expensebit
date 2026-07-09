@@ -14,6 +14,7 @@ import { useTransition } from "react"
 import { toast } from "sonner"
 import { signupAction } from "@/lib/actions/auth.actions"
 import { useRouter } from "next/navigation"
+import { UserPlus } from "lucide-react"
 
 const SignUpSection = () => {
   const [isPending, startTransition] = useTransition()
@@ -39,9 +40,11 @@ const SignUpSection = () => {
   }
 
   return (
-    <Card className="w-full max-w-md border shadow-lg">
+    <Card className="w-full max-w-md border shadow-lg p-4">
       <CardHeader className="space-y-2 text-center">
-        <h1 className="text-3xl font-bold tracking-tight">ExpenseTracker</h1>
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+          <UserPlus className="text-primary w-7 h-7" />
+        </div>
 
         <CardTitle>Create your account</CardTitle>
 
@@ -50,7 +53,7 @@ const SignUpSection = () => {
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-2">
         <SignupForm onSubmit={handleSubmit} isLoading={isPending} />
 
         <div className="text-center text-sm text-muted-foreground">

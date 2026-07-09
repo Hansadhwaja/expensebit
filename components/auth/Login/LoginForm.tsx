@@ -11,6 +11,8 @@ import { FormField } from "@/components/common/Form/FormField"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import Loader from "@/components/common/Loader/Loader"
+import Link from "next/link"
+import PasswordInput from "@/components/common/Input/PasswordInput"
 
 type LoginField = {
   name: Path<LoginFormValues>
@@ -75,11 +77,7 @@ const LoginForm = ({ onSubmit, isLoading }: Props) => {
             name: "password",
             label: "Password",
             render: (field) => (
-              <Input
-                {...field}
-                type="password"
-                placeholder="Enter your password"
-              />
+              <PasswordInput {...field} placeholder="Enter your password" />
             ),
           },
         ],
@@ -104,6 +102,14 @@ const LoginForm = ({ onSubmit, isLoading }: Props) => {
         </div>
       ))}
 
+      <div className="flex justify-end">
+        <Link
+          href="/forgot-password"
+          className="text-sm text-primary hover:underline"
+        >
+          Forgot Password?
+        </Link>
+      </div>
       <Button type="submit" disabled={!isValid || isLoading} className="w-full">
         {isLoading ? <Loader /> : "Sign In"}
       </Button>

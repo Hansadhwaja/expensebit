@@ -8,6 +8,8 @@ export interface IUser {
   passwordHash: string
   image?: string
   currency: Currency
+  createdAt: Date
+  updatedAt: Date
 }
 
 const userSchema = new Schema<IUser>(

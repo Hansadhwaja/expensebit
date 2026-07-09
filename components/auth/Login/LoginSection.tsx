@@ -33,7 +33,7 @@ const LoginSection = () => {
         }
 
         toast.success(response.message ?? "Logged In Successfully")
-        router.push("/dashboard")
+        router.push("/")
       } catch (error) {
         console.log(error)
         toast.error("Error while logging in")

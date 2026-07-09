@@ -1,7 +1,8 @@
 import connectDB from "@/lib/db"
 import { Types } from "mongoose"
-import { getSessionId } from "./cookies"
+import { getSessionId, removeSessionId } from "./cookies"
 import Session from "@/lib/models/Session.model"
+import { UAParser } from "ua-parser-js"
 
 const sessionExpiryDays = Number(process.env.SESSION_EXPIRY_DAYS ?? 7)
 
@@ -46,10 +47,29 @@ export const getCurrentSession = async () => {
 
   if (!session) return null
 
+  if (!session.userId) {
+    await Session.deleteOne({ _id: session._id })
+    await removeSessionId()
+    return null
+  }
+
   if (session.expiresAt < new Date()) return null
 
   return {
-    session,
-    user: session.userId,
+    sessionId: session.sessionId,
+    expiresAt: session.expiresAt,
+    lastActivity: session.lastActivity,
+    user: {
+      _id: session.userId._id.toString(),
+      name: session.userId.name,
+    },
   }
+}
+
+export const parseUserAgent = (userAgent?: string) => {
+  if (!userAgent) return null
+
+  const parser = new UAParser(userAgent)
+  const result = parser.getResult()
+  return result
 }
