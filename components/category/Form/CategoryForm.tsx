@@ -26,7 +26,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import Loader from "@/components/common/Loader/Loader";
-import { categories, categoryColors, categoryIcons, paymentMethods } from "@/constants";
+import { categoryColors, categoryIcons } from "@/constants";
 import { Category } from "@/lib/types/category.types";
 import { useMemo } from "react";
 

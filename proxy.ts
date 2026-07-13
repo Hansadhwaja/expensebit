@@ -11,7 +11,6 @@ const GUEST_ROUTES = [
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Ignore Next.js internals and static assets
   if (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api") ||
@@ -22,14 +21,10 @@ export function proxy(request: NextRequest) {
   }
 
   const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value
+
   const isGuestRoute = GUEST_ROUTES.includes(pathname)
 
-  // Logged in user trying to access login/signup
-  if (sessionCookie && isGuestRoute) {
-    return NextResponse.redirect(new URL("/", request.url))
-  }
-
-  // Unauthenticated user trying to access protected pages
+  // Protect authenticated routes
   if (!sessionCookie && !isGuestRoute) {
     return NextResponse.redirect(new URL("/login", request.url))
   }
@@ -38,15 +33,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths except:
-     * - api
-     * - _next/static
-     * - _next/image
-     * - favicon.ico
-     * - images, fonts, etc.
-     */
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)",
-  ],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
 }

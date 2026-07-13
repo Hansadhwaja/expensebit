@@ -1,7 +1,6 @@
 "use client"
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -10,10 +9,10 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { User as ProfileUser } from "@/lib/types/user.types"
-import { CalendarDays, Mail, Pencil, User } from "lucide-react"
+import { CalendarDays, Mail, User } from "lucide-react"
 import { SectionError } from "../common/Error/SectionError"
 import { formatDate } from "@/lib/utils/date"
-
+import EditProfileModal from "./Modal/EditProfileModal"
 
 interface ProfileSectionProps {
   user?: ProfileUser
@@ -43,10 +42,7 @@ const ProfileSection = ({ user }: ProfileSectionProps) => {
           </CardDescription>
         </div>
 
-        <Button variant="outline">
-          <Pencil className="mr-2 size-4" />
-          Edit Profile
-        </Button>
+        <EditProfileModal user={user} />
       </CardHeader>
 
       <CardContent className="space-y-6">

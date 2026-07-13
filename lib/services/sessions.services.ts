@@ -32,3 +32,36 @@ export async function getUserSessionsService(
     )
   }
 }
+
+export async function logoutOtherSessionsService({
+  userId,
+  sessionId,
+}: {
+  userId: string
+  sessionId: string
+}) {
+  await connectDB()
+
+  await Session.deleteMany({
+    userId,
+    sessionId: { $ne: sessionId },
+  })
+}
+
+export async function deleteSessionService({
+  userId,
+  sessionId,
+}: {
+  userId: string
+  sessionId: string
+}) {
+  await connectDB()
+  const session = await Session.findOneAndDelete({
+    userId,
+    sessionId,
+  })
+
+  if (!session) {
+    throw new Error("Session not found")
+  }
+}

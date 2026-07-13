@@ -1,3 +1,4 @@
+import { Currency } from "@/lib/types/auth.types"
 import {
   LayoutDashboard,
   Receipt,
@@ -339,4 +340,25 @@ export const MONTHS = [
 
 export const WeekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
-export const CURRENCIES = ["INR", "USD", "EUR", "AED"] as const
+export const currenciesOptions = [
+  {
+    label: "🇮🇳 INR",
+    value: "INR",
+  },
+  {
+    label: "🇺🇸 USD",
+    value: "USD",
+  },
+  {
+    label: "🇪🇺 EUR",
+    value: "EUR",
+  },
+  {
+    label: "🇦🇪 AED",
+    value: "AED",
+  },
+]
+
+export const CURRENCIES = currenciesOptions.map(
+  (currency) => currency.value
+) as [Currency, ...Currency[]]

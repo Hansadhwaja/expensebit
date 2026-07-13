@@ -34,7 +34,7 @@ export async function addCategoryAction(
       userId,
     })
 
-    revalidatePath("/dashboard/categories")
+    revalidatePath("/categories")
 
     return {
       success: true,
@@ -100,7 +100,7 @@ export async function editCategoryAction({
       },
     })
 
-    revalidatePath("/dashboard/categories")
+    revalidatePath("/categories")
 
     return {
       success: true,
@@ -121,7 +121,7 @@ export async function deleteCategoryAction(
   try {
     await deleteCategoryService(categoryId)
 
-    revalidatePath("/dashboard/categories")
+    revalidatePath("/categories")
 
     return {
       success: true,

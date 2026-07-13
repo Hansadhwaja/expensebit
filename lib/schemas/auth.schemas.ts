@@ -52,6 +52,7 @@ export const resetPasswordSchema = z
     message: "Passwords do not match",
   })
 
+
 export type SignupFormValues = z.infer<typeof signupSchema>
 
 export type LoginFormValues = z.infer<typeof loginSchema>

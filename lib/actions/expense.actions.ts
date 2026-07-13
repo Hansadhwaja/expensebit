@@ -40,7 +40,7 @@ export async function addExpenseAction(
       userId,
     })
 
-    revalidatePath("/dashboard/expenses")
+    revalidatePath("/expenses")
 
     return {
       success: true,
@@ -120,7 +120,7 @@ export async function editExpenseAction({
       },
     })
 
-    revalidatePath("/dashboard/expenses")
+    revalidatePath("/expenses")
 
     return {
       success: true,
@@ -141,7 +141,7 @@ export async function deleteExpenseAction(
   try {
     await deleteExpenseService(expenseId)
 
-    revalidatePath("/dashboard/expenses")
+    revalidatePath("/expenses")
 
     return {
       success: true,
