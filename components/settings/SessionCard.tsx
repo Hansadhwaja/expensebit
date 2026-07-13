@@ -1,4 +1,10 @@
+"use client"
+
+import { useTransition } from "react"
+import { toast } from "sonner"
+
 import { Session } from "@/lib/types/session.types"
+
 import { Badge } from "../ui/badge"
 import { Button } from "../ui/button"
 import {
@@ -8,6 +14,9 @@ import {
   CardHeader,
   CardTitle,
 } from "../ui/card"
+
+import Loader from "@/components/common/Loader/Loader"
+
 import {
   CalendarDays,
   Clock3,
@@ -16,13 +25,35 @@ import {
   MapPin,
   ShieldCheck,
 } from "lucide-react"
-import { formatRelativeTime,formatDateTime } from "@/lib/utils/date"
+
+import { formatDateTime, formatRelativeTime } from "@/lib/utils/date"
+import { deleteSessionAction } from "@/lib/actions/sessions.actions"
 
 interface Props {
   session: Session
 }
 
 const SessionCard = ({ session }: Props) => {
+  const [isPending, startTransition] = useTransition()
+
+  const handleLogout = () => {
+    startTransition(async () => {
+      try {
+        const response = await deleteSessionAction(session.sessionId)
+
+        if (!response.success) {
+          toast.error(response.message)
+          return
+        }
+
+        toast.success(response.message)
+      } catch (error) {
+        console.log(error)
+        toast.error("Error while logging out session")
+      }
+    })
+  }
+
   return (
     <Card className="transition-shadow hover:shadow-sm">
       <CardHeader className="flex flex-row items-start justify-between space-y-0">
@@ -46,9 +77,20 @@ const SessionCard = ({ session }: Props) => {
             Current Session
           </Badge>
         ) : (
-          <Button variant="outline" size="sm">
-            <LogOut className="mr-2 size-4" />
-            Logout
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isPending}
+            onClick={handleLogout}
+          >
+            {isPending ? (
+              <Loader />
+            ) : (
+              <>
+                <LogOut className="mr-2 size-4" />
+                Logout
+              </>
+            )}
           </Button>
         )}
       </CardHeader>

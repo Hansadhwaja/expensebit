@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { KeyRound, Pencil, ShieldCheck } from "lucide-react"
+import ChangePasswordModal from "./Modal/ChangePasswordModal"
 
 const SecuritySection = () => {
   return (
@@ -25,10 +26,7 @@ const SecuritySection = () => {
           </CardDescription>
         </div>
 
-        <Button variant="outline">
-          <Pencil className="mr-2 size-4" />
-          Change Password
-        </Button>
+        <ChangePasswordModal />
       </CardHeader>
 
       <CardContent className="space-y-6">

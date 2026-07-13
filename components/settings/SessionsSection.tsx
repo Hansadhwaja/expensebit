@@ -1,5 +1,9 @@
 "use client"
 
+import { useTransition } from "react"
+import { LogOut, MonitorSmartphone } from "lucide-react"
+import { toast } from "sonner"
+
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -8,18 +12,40 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { LogOut, MonitorSmartphone } from "lucide-react"
+
 import SessionCard from "./SessionCard"
 import { SectionError } from "../common/Error/SectionError"
-import { Session } from "@/lib/types/session.types"
+import Loader from "@/components/common/Loader/Loader"
 
+import { Session } from "@/lib/types/session.types"
+import { logoutOtherSessionsAction } from "@/lib/actions/sessions.actions"
 interface SessionsSectionProps {
   sessions?: Session[] | null
 }
 
 const SessionsSection = ({ sessions }: SessionsSectionProps) => {
+  const [isPending, startTransition] = useTransition()
+
   if (!sessions) {
     return <SectionError title="Active Sessions" />
+  }
+
+  const handleLogoutOtherDevices = () => {
+    startTransition(async () => {
+      try {
+        const response = await logoutOtherSessionsAction()
+
+        if (!response.success) {
+          toast.error(response.message)
+          return
+        }
+
+        toast.success(response.message)
+      } catch (error) {
+        console.log(error)
+        toast.error("Error while logging out other devices")
+      }
+    })
   }
 
   return (
@@ -36,9 +62,20 @@ const SessionsSection = ({ sessions }: SessionsSectionProps) => {
           </CardDescription>
         </div>
 
-        <Button variant="destructive" size="sm">
-          <LogOut className="mr-2 size-4" />
-          Logout Other Devices
+        <Button
+          variant="destructive"
+          size="sm"
+          disabled={isPending || sessions.length <= 1}
+          onClick={handleLogoutOtherDevices}
+        >
+          {isPending ? (
+            <Loader />
+          ) : (
+            <>
+              <LogOut className="mr-2 size-4" />
+              Logout Other Devices
+            </>
+          )}
         </Button>
       </CardHeader>
 

@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import PasswordInput from "@/components/common/Input/PasswordInput"
+import { currenciesOptions } from "@/constants"
 
 type SignupField = {
   name: Path<SignupFormValues>
@@ -123,10 +124,11 @@ const SignupForm = ({ onSubmit, isLoading }: Props) => {
                 </SelectTrigger>
 
                 <SelectContent>
-                  <SelectItem value="INR">🇮🇳 INR</SelectItem>
-                  <SelectItem value="USD">🇺🇸 USD</SelectItem>
-                  <SelectItem value="EUR">🇪🇺 EUR</SelectItem>
-                  <SelectItem value="AED">🇦🇪 AED</SelectItem>
+                  {currenciesOptions.map((currency) => (
+                    <SelectItem key={currency.value} value={currency.value}>
+                      {currency.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             ),

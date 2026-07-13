@@ -1,6 +1,11 @@
 "use server"
 
-import { getUserSessionsService } from "../services/sessions.services"
+import { revalidatePath } from "next/cache"
+import {
+  deleteSessionService,
+  getUserSessionsService,
+  logoutOtherSessionsService,
+} from "../services/sessions.services"
 import { ActionResponse } from "../types"
 import { Session } from "../types/session.types"
 import { requireUser } from "../utils/auth/auth"
@@ -14,6 +19,13 @@ export async function getUserSessionsAction(): Promise<
     const userId = user._id
     const session = await getCurrentSession()
     const sessionId = session?.sessionId
+
+    if (!sessionId) {
+      return {
+        success: false,
+        message: "Current session not found",
+      }
+    }
 
     const allSessions = await getUserSessionsService(userId)
 
@@ -39,7 +51,82 @@ export async function getUserSessionsAction(): Promise<
     console.log("[GET_USER_SESSIONS_ACTION]", error)
     return {
       success: false,
-      message: "Error while fetching current user's sessions",
+      message:
+        error instanceof Error
+          ? error.message
+          : "Error while fetching current user's sessions",
+    }
+  }
+}
+
+export async function logoutOtherSessionsAction(): Promise<
+  ActionResponse<void>
+> {
+  try {
+    const user = await requireUser()
+    const userId = user._id
+    const session = await getCurrentSession()
+    const sessionId = session?.sessionId
+
+    if (!sessionId) {
+      return {
+        success: false,
+        message: "Current session not found",
+      }
+    }
+
+    await logoutOtherSessionsService({ userId, sessionId })
+    revalidatePath("/settings")
+    return {
+      success: true,
+      message: "Logged out from other devices successfully",
+    }
+  } catch (error) {
+    console.log("[LOGOUT_OTHER_SESSIONS_ACTION]", error)
+    return {
+      success: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Error while logging out other sessions",
+    }
+  }
+}
+
+export async function deleteSessionAction(
+  sessionId: string
+): Promise<ActionResponse<void>> {
+  try {
+    const user = await requireUser()
+    const userId = user._id
+    const currentSession = await getCurrentSession()
+
+    if (!currentSession) {
+      return {
+        success: false,
+        message: "Current session not found",
+      }
+    }
+
+    if (currentSession.sessionId === sessionId) {
+      return {
+        success: false,
+        message: "You can not delete your current session",
+      }
+    }
+
+    await deleteSessionService({ userId, sessionId })
+    revalidatePath("/settings")
+    return {
+      success: true,
+      message: "Session deleted successfully",
+    }
+  } catch (error) {
+    console.log("[DELETE_SESSION_ACTION]", error)
+    return {
+      success: false,
+      message:
+        error instanceof Error ? error.message : "Error while deleting session",
     }
   }
 }
