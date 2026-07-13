@@ -169,42 +169,42 @@ export const categoryColors = [
   {
     value: "red",
     label: "Red",
-    class: "bg-red-500",
+    class: "bg-red-600",
   },
   {
     value: "blue",
     label: "Blue",
-    class: "bg-blue-500",
+    class: "bg-blue-600",
   },
   {
     value: "green",
     label: "Green",
-    class: "bg-green-500",
+    class: "bg-green-600",
   },
   {
     value: "yellow",
     label: "Yellow",
-    class: "bg-yellow-500",
+    class: "bg-yellow-600",
   },
   {
     value: "purple",
     label: "Purple",
-    class: "bg-purple-500",
+    class: "bg-purple-600",
   },
   {
     value: "pink",
     label: "Pink",
-    class: "bg-pink-500",
+    class: "bg-pink-600",
   },
   {
     value: "orange",
     label: "Orange",
-    class: "bg-orange-500",
+    class: "bg-orange-600",
   },
   {
     value: "gray",
     label: "Gray",
-    class: "bg-gray-500",
+    class: "bg-gray-600",
   },
 ] as const
 

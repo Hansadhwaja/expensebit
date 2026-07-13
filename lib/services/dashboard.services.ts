@@ -28,7 +28,7 @@ export async function getDashboardSummaryService(
     getTotalCategories(userId),
     getRecentExpenses({ userId, limit: 10 }),
   ])
-
+  
   return {
     totalExpenses,
     currentMonthExpenses,

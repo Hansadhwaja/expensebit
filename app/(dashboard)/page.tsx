@@ -3,6 +3,7 @@ import DashboardInsights from "@/components/dashboard/DashboardInsights"
 import DashboardStats from "@/components/dashboard/DashboardStats"
 import AddExpenseModal from "@/components/expense/Modal/AddExpenseModal"
 import ExpenseTable from "@/components/expense/Table/ExpenseTable"
+import { ExpenseProvider } from "@/features/context/ExpenseProvider"
 import { getCategoriesAction } from "@/lib/actions/category.actions"
 import { getDashboardSummaryAction } from "@/lib/actions/dashboard.actions"
 import { getCurrentSession } from "@/lib/utils/auth/session"
@@ -39,7 +40,9 @@ const DashboardPage = async () => {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <ExpenseTable expenses={dashboard?.recentExpenses ?? []} />
+          <ExpenseProvider categories={categories}>
+            <ExpenseTable expenses={dashboard?.recentExpenses ?? []} />
+          </ExpenseProvider>
         </div>
         <DashboardInsights
           totalExpenses={dashboard?.totalExpenses ?? 0}

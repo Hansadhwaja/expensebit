@@ -38,8 +38,10 @@ export async function getCategoriesService(
     }
 
     return categories.map((c) => ({
-      ...c,
       _id: c._id.toString(),
+      name: c.name,
+      color: c.color,
+      icon: c.icon,
     }))
   } catch (error) {
     console.log("[GET_CATEGORIES_SERVICE]", error)
@@ -90,7 +92,7 @@ export async function deleteCategoryService(categoryId: string): Promise<void> {
   }
 }
 
-export async function getTotalCategories(userId:string): Promise<number> {
+export async function getTotalCategories(userId: string): Promise<number> {
   await connectDB()
 
   return await Category.countDocuments({ userId })

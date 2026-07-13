@@ -6,7 +6,7 @@ import { ExpenseFormValues, ExpenseQueryType } from "../schemas/expense.schemas"
 import { ExpenseQuery, Expense as ExpenseType } from "@/lib/types/expense.types"
 import { Pagination } from "../types"
 
-import { SortOrder } from "mongoose"
+import { SortOrder, Types } from "mongoose"
 import {
   CategoryData,
   PaymentData,
@@ -109,8 +109,14 @@ export async function getExpensesService({
 
     return {
       expenses: expenses.map((e) => ({
-        ...e,
         _id: e._id.toString(),
+        title: e.title,
+        amount: e.amount,
+        paymentMethod: e.paymentMethod,
+        date: e.date.toString(),
+        note: e.note ?? null,
+        receiptImage: e.receiptImage ?? null,
+        userId: e.userId.toString(),
         category: e.category
           ? {
               ...e.category,
@@ -181,7 +187,7 @@ export async function getTotalExpense(userId: string): Promise<number> {
   const result = await Expense.aggregate([
     {
       $match: {
-        userId,
+        userId: new Types.ObjectId(userId),
       },
     },
     {
@@ -207,7 +213,7 @@ export async function getCurrentMonthExpenses(userId: string): Promise<number> {
   const result = await Expense.aggregate([
     {
       $match: {
-        userId,
+        userId: new Types.ObjectId(userId),
         date: {
           $gte: startOfMonth,
           $lt: startOfNextMonth,
@@ -246,7 +252,7 @@ export async function getTodayExpenses(userId: string): Promise<number> {
   const result = await Expense.aggregate([
     {
       $match: {
-        userId,
+        userId: new Types.ObjectId(userId),
         date: {
           $gte: startOfDay,
           $lt: startOfNextDay,
@@ -281,8 +287,14 @@ export async function getRecentExpenses({
     .lean()
 
   return expenses.map((expense) => ({
-    ...expense,
     _id: expense._id.toString(),
+    title: expense.title,
+    amount: expense.amount,
+    paymentMethod: expense.paymentMethod,
+    date: expense.date.toString(),
+    note: expense.note ?? null,
+    receiptImage: expense.receiptImage ?? null,
+    userId: expense.userId.toString(),
     category: expense.category
       ? {
           ...expense.category,
@@ -307,7 +319,7 @@ export async function getDailyExpenses({
   const result = await Expense.aggregate([
     {
       $match: {
-        userId,
+        userId: new Types.ObjectId(userId),
         date: {
           $gte: startRange,
           $lte: endRange,
@@ -357,7 +369,7 @@ export async function getWeeklyExpenses({
   const result = await Expense.aggregate([
     {
       $match: {
-        userId,
+        userId: new Types.ObjectId(userId),
         date: {
           $gte: startRange,
           $lte: endRange,
@@ -427,7 +439,7 @@ export async function getMonthlyExpenses({
   const result = await Expense.aggregate([
     {
       $match: {
-        userId,
+        userId: new Types.ObjectId(userId),
         date: {
           $gte: startRange,
           $lte: endRange,
@@ -474,7 +486,7 @@ export async function getPaymentMethodWiseExpenses(
   const result = await Expense.aggregate([
     {
       $match: {
-        userId,
+        userId: new Types.ObjectId(userId),
       },
     },
     {
@@ -508,7 +520,7 @@ export async function getCategoryWiseExpenses(
   const result = await Expense.aggregate([
     {
       $match: {
-        userId,
+        userId: new Types.ObjectId(userId),
       },
     },
     {
@@ -557,7 +569,7 @@ export async function getTotalExpensesByWeekDays({
   const result = await Expense.aggregate([
     {
       $match: {
-        userId,
+        userId: new Types.ObjectId(userId),
         date: {
           $gte: startRange,
           $lte: endRange,
