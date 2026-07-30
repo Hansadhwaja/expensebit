@@ -151,7 +151,7 @@ export async function editExpenseService({
   try {
     await connectDB()
     const updatedExpense = await Expense.findByIdAndUpdate(expenseId, data, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     })
     if (!updatedExpense) {
@@ -604,4 +604,41 @@ export async function getTotalExpensesByWeekDays({
   }))
 
   return transactionFrequencyData
+}
+
+export async function getTotalMonthlyExpenses({
+  userId,
+  month,
+  year,
+}: {
+  userId: string
+  month: number
+  year: number
+}): Promise<number> {
+  await connectDB()
+
+  const startOfMonth = new Date(year, month - 1, 1)
+  const startOfNextMonth = new Date(year, month, 1)
+
+  const result = await Expense.aggregate([
+    {
+      $match: {
+        userId: new Types.ObjectId(userId),
+        date: {
+          $gte: startOfMonth,
+          $lt: startOfNextMonth,
+        },
+      },
+    },
+    {
+      $group: {
+        _id: null,
+        total: {
+          $sum: "$amount",
+        },
+      },
+    },
+  ])
+
+  return result[0]?.total ?? 0
 }

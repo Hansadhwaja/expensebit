@@ -139,6 +139,7 @@ export async function deleteExpenseAction(
   expenseId: string
 ): Promise<ActionResponse<void>> {
   try {
+    await requireUser()
     await deleteExpenseService(expenseId)
 
     revalidatePath("/expenses")

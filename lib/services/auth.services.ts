@@ -1,7 +1,7 @@
 "use server"
 
 import connectDB from "../db"
-import PasswordResetToken from "../models/PasswordResetToken"
+import PasswordResetToken from "../models/PasswordResetToken.model"
 import Session from "../models/Session.model"
 import User from "../models/User.model"
 import {

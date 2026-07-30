@@ -53,16 +53,16 @@ export const navLinks = [
     href: "/analytics",
     icon: ChartColumn,
   },
-  {
-    label: "Recurring",
-    href: "/recurring",
-    icon: Repeat,
-  },
-  {
-    label: "Reports",
-    href: "/reports",
-    icon: FileText,
-  },
+  // {
+  //   label: "Recurring",
+  //   href: "/recurring",
+  //   icon: Repeat,
+  // },
+  // {
+  //   label: "Reports",
+  //   href: "/reports",
+  //   icon: FileText,
+  // },
   {
     label: "Settings",
     href: "/settings",
@@ -362,3 +362,5 @@ export const currenciesOptions = [
 export const CURRENCIES = currenciesOptions.map(
   (currency) => currency.value
 ) as [Currency, ...Currency[]]
+
+export const QUICK_AMOUNTS = [5000, 10000, 15000, 20000]
