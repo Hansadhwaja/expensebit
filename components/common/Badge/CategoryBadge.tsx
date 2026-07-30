@@ -11,9 +11,11 @@ export const CategoryBadge = ({ category }: { category: Category }) => {
   const Icon = iconObj?.icon
 
   return (
-    <Badge variant="outline" className={cn("", color?.class)}>
-      {Icon && <Icon size={14} />}
+    <div className="flex items-center gap-1">
+      <Badge className={cn("rounded-full", color?.class)}>
+        {Icon && <Icon />}
+      </Badge>
       <span className="max-w-30 truncate text-xs">{category.name}</span>
-    </Badge>
+    </div>
   )
 }

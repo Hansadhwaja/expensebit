@@ -1,26 +1,55 @@
-import { model, models, Schema } from "mongoose";
+import { Document, model, models, Schema, Types } from "mongoose"
 
-const budgetSchema = new Schema({
-    category: {
-        type: Schema.Types.ObjectId,
-        ref: "Category",
-        required: true
-    },
+export interface IBudget extends Document {
+  limit: number
+  month: number
+  year: number
+  userId: Types.ObjectId
+  createdAt: Date
+  updatedAt: Date
+}
+
+const budgetSchema = new Schema<IBudget>(
+  {
     limit: {
-        type: Number,
-        required: true
+      type: Number,
+      required: true,
+      min: 1,
     },
     month: {
-        type: String,
-        required: true
+      type: Number,
+      required: true,
+      min: 1,
+      max: 12,
+    },
+    year: {
+      type: Number,
+      required: true,
     },
     userId: {
-        type: Schema.Types.ObjectId,
-        ref: "User",
-        required: true
-    }
-}, { timestamps: true, versionKey: false });
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+  },
+  {
+    timestamps: true,
+    versionKey: false,
+  }
+)
 
-const Budget = models.Budget || model("Budget", budgetSchema);
+budgetSchema.index(
+  {
+    userId: 1,
+    month: 1,
+    year: 1,
+  },
+  {
+    unique: true,
+  }
+)
 
-export default Budget;
+const Budget = models.Budget || model<IBudget>("Budget", budgetSchema)
+
+export default Budget

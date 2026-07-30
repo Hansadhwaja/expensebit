@@ -3,14 +3,18 @@ import { LucideIcon } from "lucide-react"
 
 interface Props {
   Icon: LucideIcon
+  type?: React.HTMLInputTypeAttribute
   placeholder?: string
-  defaultValue: string
+  value?: string | number
+  defaultValue?: string | number
   onChange: (v: string) => void
 }
 
 const IconInput = ({
   Icon,
+  type = "text",
   placeholder = "Search expenses...",
+  value,
   defaultValue,
   onChange,
 }: Props) => {
@@ -22,8 +26,10 @@ const IconInput = ({
       />
 
       <Input
+        type={type}
         placeholder={placeholder}
         className="rounded-xl pl-9"
+        value={value}
         defaultValue={defaultValue}
         onChange={(e) => onChange(e.target.value)}
       />
