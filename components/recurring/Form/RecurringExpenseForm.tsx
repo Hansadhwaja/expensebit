@@ -59,7 +59,7 @@ const RecurringExpenseForm = ({
     defaultValues: {
       title: initialData?.title ?? "",
       amount: initialData?.amount ?? 0,
-      category: initialData?.category._id ?? "",
+      category: initialData?.category?._id ?? "",
       paymentMethod: initialData?.paymentMethod ?? "cash",
       startDate: initialData?.startDate
         ? formatDateInput(initialData?.startDate)
