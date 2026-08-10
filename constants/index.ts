@@ -1,4 +1,5 @@
 import { Currency } from "@/lib/types/auth.types"
+import { PaymentMethod } from "@/lib/types/expense.types"
 import {
   LayoutDashboard,
   Receipt,
@@ -25,6 +26,7 @@ import {
   Gamepad2,
   Banknote,
   Wifi,
+  LucideIcon,
 } from "lucide-react"
 
 export const navLinks = [
@@ -53,11 +55,11 @@ export const navLinks = [
     href: "/analytics",
     icon: ChartColumn,
   },
-  // {
-  //   label: "Recurring",
-  //   href: "/recurring",
-  //   icon: Repeat,
-  // },
+  {
+    label: "Recurring",
+    href: "/recurring",
+    icon: Repeat,
+  },
   // {
   //   label: "Reports",
   //   href: "/reports",
@@ -70,7 +72,11 @@ export const navLinks = [
   },
 ]
 
-export const paymentMethods = [
+export const paymentMethods: {
+  label: string
+  value: PaymentMethod
+  icon: LucideIcon
+}[] = [
   {
     label: "Cash",
     value: "cash",
@@ -363,4 +369,23 @@ export const CURRENCIES = currenciesOptions.map(
   (currency) => currency.value
 ) as [Currency, ...Currency[]]
 
-export const QUICK_AMOUNTS = [5000, 10000, 15000, 20000]
+export const QUICK_AMOUNTS = [1000, 5000, 10000, 15000, 20000]
+
+export const frequencyList = [
+  {
+    label: "Daily",
+    value: "day",
+  },
+  {
+    label: "Weekly",
+    value: "week",
+  },
+  {
+    label: "Monthly",
+    value: "month",
+  },
+  {
+    label: "Yearly",
+    value: "year",
+  },
+]

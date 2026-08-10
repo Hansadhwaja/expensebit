@@ -1,10 +1,11 @@
 import { Document, model, models, Schema, Types } from "mongoose"
+import { PaymentMethod } from "../types/expense.types"
 
 export interface IExpense extends Document {
   title: string
   amount: number
   category: Types.ObjectId
-  paymentMethod: "cash" | "upi" | "card" | "bank" | "other"
+  paymentMethod: PaymentMethod
   note?: string
   date: Date
   receiptImage?: string

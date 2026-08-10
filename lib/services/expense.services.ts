@@ -102,9 +102,7 @@ export async function getExpensesService({
         .skip(skip)
         .limit(limit)
         .lean(),
-      Expense.countDocuments({
-        userId,
-      }),
+      Expense.countDocuments(query),
     ])
 
     return {
