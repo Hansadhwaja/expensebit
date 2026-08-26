@@ -1,3 +1,4 @@
+import mongoose from "mongoose"
 import connectDB from "../db"
 import RecurringExpense from "../models/RecurringExpense.model"
 import {
@@ -10,13 +11,19 @@ import {
   RecurringExpenseQuery,
   RecurringExpense as RecurringExpenseType,
 } from "../types/recurringExpense.types"
+import { calculateNextOccurrence, getNextOccurrence } from "../utils/recurrance"
+import { createExpenseService } from "./expense.services"
 
 export async function createRecurringExpenseService(
   data: RecurringExpenseFormValues & { userId: string }
 ): Promise<void> {
   try {
     await connectDB()
-    const nextOccurrence = new Date(data.startDate)
+    const nextOccurrence = getNextOccurrence(
+      new Date(data.startDate),
+      data.frequency,
+      new Date()
+    )
     const expense = await RecurringExpense.create({
       ...data,
       nextOccurrence,
@@ -90,7 +97,7 @@ export async function getRecurringExpensesService({
     const [recurringExpenses, totalCount] = await Promise.all([
       RecurringExpense.find(query)
         .populate<{ category: Category }>("category", "name color icon")
-        .sort({ createdAt: -1 })
+        .sort({ isActive: -1, createdAt: -1 })
         .skip(skip)
         .limit(limit)
         .lean(),
@@ -135,6 +142,160 @@ export async function getRecurringExpensesService({
       error instanceof Error
         ? error.message
         : "Error while fetching recurring expenses"
+    )
+  }
+}
+
+export async function toggleRecurringExpenseService({
+  id,
+  isActive,
+  userId,
+}: {
+  id: string
+  isActive: boolean
+  userId: string
+}) {
+  try {
+    await connectDB()
+    const expense = await RecurringExpense.findOneAndUpdate(
+      {
+        _id: id,
+        userId,
+      },
+      {
+        $set: {
+          isActive,
+        },
+      }
+    )
+    if (!expense) {
+      throw new Error("Recurring expense not found")
+    }
+  } catch (error) {
+    console.log("[TOGGLING_RECURRING_EXPENSE_SERVICE]", error)
+    throw new Error(
+      error instanceof Error
+        ? error.message
+        : "Error toggling recurring expense"
+    )
+  }
+}
+
+export async function editRecurringExpenseService({
+  data,
+  userId,
+  recurringExpenseId,
+}: {
+  data: RecurringExpenseFormValues
+  userId: string
+  recurringExpenseId: string
+}) {
+  try {
+    await connectDB()
+
+    const nextOccurrence = getNextOccurrence(
+      new Date(data.startDate),
+      data.frequency,
+      new Date()
+    )
+
+    const expense = await RecurringExpense.findOneAndUpdate(
+      {
+        _id: recurringExpenseId,
+        userId,
+      },
+      {
+        $set: {
+          ...data,
+          nextOccurrence,
+        },
+      },
+      {
+        new: true,
+      }
+    )
+    if (!expense) {
+      throw new Error("Error editing recurring expense")
+    }
+  } catch (error) {
+    console.log("[EDIT_RECURRING_EXPENSE_SERVICE]", error)
+    throw new Error(
+      error instanceof Error ? error.message : "Error editing recurring expense"
+    )
+  }
+}
+
+export async function processRecurringExpensesService() {
+  try {
+    await connectDB()
+    const now = new Date()
+
+    const recurringExpenses = await RecurringExpense.find({
+      isActive: true,
+      nextOccurrence: { $lte: now },
+    })
+
+    let recurringExpensesProcessed = 0
+    let expensesCreated = 0
+
+    for (const recurringExpense of recurringExpenses) {
+      const session = await mongoose.startSession()
+      try {
+        await session.withTransaction(async () => {
+          let nextOccurrence = recurringExpense.nextOccurrence
+
+          while (nextOccurrence <= now) {
+            await createExpenseService(
+              {
+                title: recurringExpense.title,
+                amount: recurringExpense.amount,
+                category: recurringExpense.category.toString(),
+                paymentMethod: recurringExpense.paymentMethod,
+                date: nextOccurrence.toISOString(),
+                note: recurringExpense.note,
+                userId: recurringExpense.userId.toString(),
+                recurringExpenseId: recurringExpense._id.toString(),
+              },
+              session
+            )
+
+            expensesCreated++
+
+            nextOccurrence = calculateNextOccurrence(
+              nextOccurrence,
+              recurringExpense.frequency
+            )
+          }
+
+          await RecurringExpense.findOneAndUpdate(
+            {
+              _id: recurringExpense._id,
+              userId: recurringExpense.userId,
+            },
+            {
+              $set: {
+                nextOccurrence,
+              },
+            },
+            { session }
+          )
+          recurringExpensesProcessed++
+        })
+      } finally {
+        await session.endSession()
+      }
+    }
+
+    return {
+      recurringExpensesProcessed,
+      expensesCreated,
+    }
+  } catch (error) {
+    console.log("[PROCESS_RECURRING_EXPENSE_SERVICE]", error)
+    throw new Error(
+      error instanceof Error
+        ? error.message
+        : "Error processing recurring expense"
     )
   }
 }

@@ -9,6 +9,7 @@ export interface IExpense extends Document {
   note?: string
   date: Date
   receiptImage?: string
+  recurringExpenseId?: Types.ObjectId
   userId: Types.ObjectId
   createdAt: Date
   updatedAt: Date
@@ -44,6 +45,11 @@ const expenseSchema = new Schema<IExpense>(
     },
     receiptImage: {
       type: String,
+    },
+    recurringExpenseId: {
+      type: Schema.Types.ObjectId,
+      ref: "RecurringExpense",
+      index: true,
     },
     userId: {
       type: Schema.Types.ObjectId,
