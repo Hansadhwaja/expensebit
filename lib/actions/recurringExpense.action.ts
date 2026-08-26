@@ -13,7 +13,9 @@ import {
 } from "../validators/recurringExpense.validator"
 import {
   createRecurringExpenseService,
+  editRecurringExpenseService,
   getRecurringExpensesService,
+  toggleRecurringExpenseService,
 } from "../services/recurringExpense.services"
 import { RecurringExpense } from "../types/recurringExpense.types"
 
@@ -91,6 +93,79 @@ export async function getAllRecurringExpenses(
     return {
       success: false,
       message: "Error while fetching all recurring expenses",
+    }
+  }
+}
+
+export async function editRecurringExpenseAction({
+  data,
+  recurringExpenseId,
+}: {
+  data: RecurringExpenseFormValues
+  recurringExpenseId: string
+}): Promise<ActionResponse<void>> {
+  try {
+    const user = await requireUser()
+    const userId = user._id
+
+    const validatedData = validateRecurringExpenseData(data)
+
+    if (!validatedData.success) {
+      return {
+        success: false,
+        message: validatedData.error.issues[0]?.message ?? "Invalid form data",
+      }
+    }
+
+    await editRecurringExpenseService({
+      recurringExpenseId,
+      userId,
+      data: validatedData.data,
+    })
+
+    revalidatePath("/recurring")
+
+    return {
+      success: true,
+      message: "Recurring Expense Edited Successfully",
+    }
+  } catch (error) {
+    console.log("[EDIT_RECURRING_EXPENSE_ACTION]", error)
+    return {
+      success: false,
+      message: "Failed to edit recurring expense",
+    }
+  }
+}
+
+export async function toggleRecurringExpenseAction({
+  id,
+  isActive,
+}: {
+  id: string
+  isActive: boolean
+}): Promise<ActionResponse<void>> {
+  try {
+    const user = await requireUser()
+    const userId = user._id
+
+    await toggleRecurringExpenseService({
+      id,
+      isActive,
+      userId,
+    })
+
+    revalidatePath("/recurring")
+
+    return {
+      success: true,
+      message: "Recurring Expenses Toggled Successfully",
+    }
+  } catch (error) {
+    console.log("[TOGGLE_RECURRING_EXPENSES_ACTION]", error)
+    return {
+      success: false,
+      message: "Error while toggling recurring expense",
     }
   }
 }

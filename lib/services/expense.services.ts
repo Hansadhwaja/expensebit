@@ -15,6 +15,7 @@ import {
 } from "../types/analytics.types"
 import { getDateRange } from "../utils"
 import { MONTHS, WeekDays } from "@/constants"
+import { ClientSession } from "mongoose"
 
 const sortMap: Record<string, Record<string, SortOrder>> = {
   latest: { date: -1 },
@@ -26,17 +27,18 @@ const sortMap: Record<string, Record<string, SortOrder>> = {
 const getSortOption = (sort: string) => sortMap[sort] ?? sortMap.latest
 
 export async function createExpenseService(
-  data: ExpenseFormValues & { userId: string }
+  data: ExpenseFormValues & { userId: string; recurringExpenseId?: string },
+  session?: ClientSession
 ): Promise<{ id: string }> {
   try {
     await connectDB()
-    const expense = await Expense.create(data)
-    if (!expense) {
+    const expense = await Expense.create([data], { session })
+    if (!expense[0]) {
       throw new Error("Error creating Expense")
     }
 
     return {
-      id: expense._id.toString(),
+      id: expense[0]._id.toString(),
     }
   } catch (error) {
     console.log("[CREATE_EXPENSE_SERVICE]", error)

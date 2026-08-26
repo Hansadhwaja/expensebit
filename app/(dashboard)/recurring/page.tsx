@@ -61,6 +61,7 @@ const RecurringPage = async ({ searchParams }: Props) => {
       <RecurringExpenseList
         recurringExpenses={recurringExpenses}
         pagination={pagination}
+        categories={categories}
       />
     </div>
   )

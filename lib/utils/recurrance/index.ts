@@ -29,3 +29,17 @@ export function calculateNextOccurrence(
 
   return nextDate
 }
+
+export function getNextOccurrence(
+  startDate: Date,
+  frequency: RecurringFrequency,
+  fromDate = new Date()
+): Date {
+  let nextOccurrence = new Date(startDate)
+
+  while (nextOccurrence <= fromDate) {
+    nextOccurrence = calculateNextOccurrence(nextOccurrence, frequency)
+  }
+
+  return nextOccurrence
+}

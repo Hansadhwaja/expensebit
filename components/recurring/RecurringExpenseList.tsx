@@ -2,13 +2,15 @@ import { Pagination } from "@/lib/types"
 import { RecurringExpense } from "@/lib/types/recurringExpense.types"
 import RecurringExpenseCard from "./RecurringExpenseCard"
 import AppPagination from "../common/Pagination/AppPagination"
+import { Category } from "@/lib/types/category.types"
 
 interface Props {
   recurringExpenses: RecurringExpense[]
   pagination: Pagination
+  categories: Category[]
 }
 
-const RecurringExpenseList = ({ recurringExpenses, pagination }: Props) => {
+const RecurringExpenseList = ({ recurringExpenses, pagination,categories }: Props) => {
   if (!recurringExpenses.length) {
     return (
       <div className="flex min-h-[300px] items-center justify-center rounded-lg border border-dashed">
@@ -27,7 +29,7 @@ const RecurringExpenseList = ({ recurringExpenses, pagination }: Props) => {
     <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {recurringExpenses.map((expense) => (
-          <RecurringExpenseCard key={expense._id} expense={expense} />
+          <RecurringExpenseCard key={expense._id} expense={expense} categories={categories} />
         ))}
       </div>
 
